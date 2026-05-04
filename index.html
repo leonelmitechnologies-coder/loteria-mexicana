@@ -946,68 +946,19 @@ function showCard(deckIndex, direction) {
 }
 
 let currentAudio = null;
-let audioCache = {};
 
 function playCardAudio(card) {
-  // Stop any currently playing audio
   if (currentAudio) {
     currentAudio.pause();
     currentAudio.currentTime = 0;
     currentAudio = null;
   }
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
 
-  // If cached, play immediately
-  if (audioCache[card.id]) {
-    const audio = new Audio(audioCache[card.id]);
-    currentAudio = audio;
-    audio.play().catch(() => {});
-    return;
-  }
-
-  // FreeTTS API - es-MX-DaliaNeural (female Mexican neural voice)
-  fetch('https://freetts.org/api/tts', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      text: card.name,
-      voice: 'es-MX-DaliaNeural',
-      rate: '-5%',
-      pitch: '+0Hz'
-    })
-  })
-  .then(r => {
-    if (!r.ok) throw new Error('API error');
-    return r.json();
-  })
-  .then(data => {
-    if (data.file_id) {
-      const audioUrl = 'https://freetts.org/api/audio/' + data.file_id;
-      audioCache[card.id] = audioUrl;
-      const audio = new Audio(audioUrl);
-      currentAudio = audio;
-      audio.play().catch(() => {});
-    } else {
-      throw new Error('No file_id');
-    }
-  })
-  .catch(() => {
-    // Fallback: Web Speech API
-    if ('speechSynthesis' in window) {
-      const u = new SpeechSynthesisUtterance(card.name);
-      u.lang = 'es-MX';
-      u.rate = 0.95;
-      u.pitch = 1.0;
-      const voices = speechSynthesis.getVoices();
-      const v =
-        voices.find(x => /dalia/i.test(x.name)) ||
-        voices.find(x => /sabina/i.test(x.name)) ||
-        voices.find(x => x.lang === 'es-MX') ||
-        voices.find(x => x.lang.startsWith('es'));
-      if (v) u.voice = v;
-      speechSynthesis.speak(u);
-    }
-  });
+  // Play pre-generated es-MX-DaliaNeural MP3 files
+  const audio = new Audio('audio/' + card.id + '.mp3');
+  audio.volume = 1.0;
+  currentAudio = audio;
+  audio.play().catch(() => {});
 }
 
 // ===== HISTORY =====
