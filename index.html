@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Loteria Mexicana</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Playfair+Display:wght@700;900&family=Roboto:wght@400;700&display=swap');
+
+:root {
+  --bg-dark: #1a0a2e;
+  --bg-card: #2d1b4e;
+  --accent-gold: #f4c430;
+  --accent-red: #dc3545;
+  --accent-green: #28a745;
+  --text-light: #f0e6d3;
+  --text-muted: #a89cc8;
+  --border-gold: #c9a227;
+  --shadow-glow: 0 0 30px rgba(244, 196, 48, 0.3);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  width: 100%; height: 100%;
+  overflow-x: hidden;
+  font-family: 'Roboto', sans-serif;
+  background: var(--bg-dark);
+  color: var(--text-light);
+}
+
+body {
+  background: linear-gradient(135deg, #1a0a2e 0%, #16213e 50%, #1a0a2e 100%);
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* ===== HEADER ===== */
+.header {
+  text-align: center;
+  padding: 12px 16px 8px;
+  background: linear-gradient(180deg, rgba(244,196,48,0.15) 0%, transparent 100%);
+  border-bottom: 2px solid var(--border-gold);
+}
+
+.header h1 {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.8rem;
+  color: var(--accent-gold);
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.5), 0 0 20px rgba(244,196,48,0.3);
+  letter-spacing: 2px;
+}
+
+.header .subtitle {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* ===== COUNTER ===== */
+.counter-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 16px;
+  background: rgba(45,27,78,0.6);
+  border-bottom: 1px solid rgba(244,196,48,0.2);
+}
+
+.counter-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+}
+
+.counter-item .label { color: var(--text-muted); }
+.counter-item .value {
+  font-weight: 700;
+  color: var(--accent-gold);
+  font-size: 1.1rem;
+}
+
+/* ===== MAIN CARD AREA ===== */
+.main-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 16px 12px;
+  position: relative;
+}
+
+.card-container {
+  position: relative;
+  width: 260px;
+  height: 400px;
+  perspective: 1000px;
+  margin-bottom: 12px;
+}
+
+.card-flipper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-style: preserve-3d;
+}
+
+.card-flipper.flipped {
+  transform: rotateY(180deg);
+}
+
+.card-face {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 4px solid var(--border-gold);
+  box-shadow: var(--shadow-glow), 0 8px 32px rgba(0,0,0,0.5);
+}
+
+.card-front {
+  background: var(--bg-card);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform: rotateY(180deg);
+}
+
+.card-front img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.card-back {
+  background: linear-gradient(135deg, #8b0000 0%, #dc143c 50%, #8b0000 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.card-back-pattern {
+  position: absolute;
+  inset: 8px;
+  border: 2px solid rgba(244,196,48,0.4);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card-back-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.6rem;
+  color: var(--accent-gold);
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+}
+
+.card-back-icon {
+  font-size: 3rem;
+}
+
+.card-back-text {
+  font-size: 0.8rem;
+  color: rgba(244,196,48,0.7);
+  text-align: center;
+  padding: 0 20px;
+}
+
+/* Card name overlay */
+.card-name-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(transparent, rgba(0,0,0,0.85));
+  padding: 30px 12px 10px;
+  text-align: center;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.card-name-overlay .card-number {
+  font-family: 'Fredoka One', cursive;
+  font-size: 0.8rem;
+  color: var(--accent-gold);
+  opacity: 0.8;
+}
+
+.card-name-overlay .card-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.3rem;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
+}
+
+/* ===== VERSE AREA ===== */
+.verse-area {
+  width: 100%;
+  max-width: 340px;
+  min-height: 52px;
+  background: rgba(45,27,78,0.5);
+  border: 1px solid rgba(244,196,48,0.3);
+  border-radius: 12px;
+  padding: 10px 16px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.verse-text {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--accent-gold);
+  line-height: 1.4;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.verse-text.visible { opacity: 1; }
+
+/* ===== CONTROLS ===== */
+.controls {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 0 16px 12px;
+}
+
+.btn {
+  border: none;
+  border-radius: 50px;
+  padding: 14px 28px;
+  font-family: 'Fredoka One', cursive;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: 1px;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.btn:active { transform: scale(0.95); }
+
+.btn-play {
+  background: linear-gradient(135deg, var(--accent-green), #218838);
+  color: white;
+  box-shadow: 0 4px 15px rgba(40,167,69,0.4);
+  min-width: 160px;
+  justify-content: center;
+}
+
+.btn-play.playing {
+  background: linear-gradient(135deg, var(--accent-red), #c82333);
+  box-shadow: 0 4px 15px rgba(220,53,69,0.4);
+}
+
+.btn-secondary {
+  background: rgba(45,27,78,0.8);
+  color: var(--text-light);
+  border: 2px solid var(--border-gold);
+  padding: 12px 20px;
+  font-size: 0.85rem;
+}
+
+.btn-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  background: rgba(45,27,78,0.8);
+  color: var(--text-light);
+  border: 2px solid var(--border-gold);
+}
+
+/* ===== SPEED CONTROL ===== */
+.speed-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  justify-content: center;
+}
+
+.speed-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  min-width: 70px;
+}
+
+.speed-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 160px;
+  height: 6px;
+  background: rgba(244,196,48,0.2);
+  border-radius: 3px;
+  outline: none;
+}
+
+.speed-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  background: var(--accent-gold);
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+.speed-slider::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  background: var(--accent-gold);
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+}
+
+.speed-value {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--accent-gold);
+  min-width: 35px;
+  text-align: center;
+}
+
+/* ===== HISTORY SECTION ===== */
+.history-section {
+  padding: 12px 16px;
+}
+
+.history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.history-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1rem;
+  color: var(--accent-gold);
+}
+
+.history-toggle {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  background: none;
+  border: 1px solid var(--text-muted);
+  border-radius: 20px;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+
+.history-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
+  gap: 8px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-gold) transparent;
+}
+
+.history-grid::-webkit-scrollbar { width: 4px; }
+.history-grid::-webkit-scrollbar-track { background: transparent; }
+.history-grid::-webkit-scrollbar-thumb { background: var(--border-gold); border-radius: 2px; }
+
+.history-card {
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid rgba(244,196,48,0.3);
+  aspect-ratio: 2/3;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.history-card:active {
+  transform: scale(0.95);
+  border-color: var(--accent-gold);
+}
+
+.history-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.history-card .history-order {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  background: rgba(0,0,0,0.75);
+  color: var(--accent-gold);
+  font-size: 0.6rem;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.history-card.latest {
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 12px rgba(244,196,48,0.4);
+  animation: pulse-border 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse-border {
+  0%, 100% { box-shadow: 0 0 12px rgba(244,196,48,0.4); }
+  50% { box-shadow: 0 0 20px rgba(244,196,48,0.7); }
+}
+
+/* ===== REMAINING SECTION ===== */
+.remaining-section {
+  padding: 0 16px 16px;
+}
+
+.remaining-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1rem;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.remaining-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+  gap: 6px;
+  max-height: 200px;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.remaining-card {
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.1);
+  aspect-ratio: 2/3;
+  opacity: 0.5;
+  transition: opacity 0.3s;
+}
+
+.remaining-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ===== MODAL / ZOOM ===== */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.92);
+  z-index: 1000;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+}
+
+.modal-overlay.active { display: flex; }
+
+.modal-card {
+  max-width: 320px;
+  max-height: 70vh;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 4px solid var(--accent-gold);
+  box-shadow: var(--shadow-glow);
+}
+
+.modal-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.modal-info {
+  text-align: center;
+}
+
+.modal-info .modal-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem;
+  font-weight: 900;
+  margin-bottom: 8px;
+}
+
+.modal-info .modal-verse {
+  font-style: italic;
+  color: var(--accent-gold);
+  font-size: 0.95rem;
+}
+
+.modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.3);
+  background: rgba(0,0,0,0.5);
+  color: white;
+  font-size: 1.5rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ===== FINISH SCREEN ===== */
+.finish-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(26,10,46,0.95);
+  z-index: 900;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px;
+}
+
+.finish-overlay.active { display: flex; }
+
+.finish-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: 2rem;
+  color: var(--accent-gold);
+  text-align: center;
+  text-shadow: 0 0 30px rgba(244,196,48,0.5);
+}
+
+.finish-subtitle {
+  color: var(--text-muted);
+  text-align: center;
+  font-size: 1rem;
+}
+
+/* ===== SOUND TOGGLE ===== */
+.sound-toggle {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 100;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--border-gold);
+  background: rgba(45,27,78,0.9);
+  color: var(--accent-gold);
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes card-enter {
+  0% { transform: rotateY(180deg) scale(0.8); opacity: 0; }
+  100% { transform: rotateY(180deg) scale(1); opacity: 1; }
+}
+
+.card-front.animate-in {
+  animation: card-enter 0.4s ease-out;
+}
+
+/* ===== LOADING ===== */
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  background: var(--bg-dark);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  gap: 20px;
+  transition: opacity 0.5s ease;
+}
+
+.loading-screen.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loading-spinner {
+  width: 60px;
+  height: 60px;
+  border: 4px solid rgba(244,196,48,0.2);
+  border-top-color: var(--accent-gold);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loading-text {
+  font-family: 'Fredoka One', cursive;
+  color: var(--accent-gold);
+  font-size: 1.2rem;
+}
+
+.loading-progress {
+  width: 200px;
+  height: 4px;
+  background: rgba(244,196,48,0.2);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.loading-progress-bar {
+  height: 100%;
+  background: var(--accent-gold);
+  width: 0%;
+  transition: width 0.3s ease;
+  border-radius: 2px;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (min-width: 480px) {
+  .card-container { width: 300px; height: 460px; }
+  .history-grid { grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); }
+}
+
+@media (min-width: 768px) {
+  .card-container { width: 340px; height: 520px; }
+  .header h1 { font-size: 2.2rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- Loading Screen -->
+<div class="loading-screen" id="loadingScreen">
+  <div class="loading-spinner"></div>
+  <div class="loading-text">Preparando la baraja...</div>
+  <div class="loading-progress">
+    <div class="loading-progress-bar" id="loadingBar"></div>
+  </div>
+</div>
+
+<!-- Sound Toggle -->
+<button class="sound-toggle" id="soundToggle" title="Sonido">&#128266;</button>
+
+<!-- Header -->
+<div class="header">
+  <h1>LOTERIA MEXICANA</h1>
+  <div class="subtitle">Barajeador Automatico &bull; 54 Cartas Tradicionales</div>
+</div>
+
+<!-- Counter -->
+<div class="counter-bar">
+  <div class="counter-item">
+    <span class="label">Carta:</span>
+    <span class="value" id="currentCount">0</span>
+    <span class="label">/ 54</span>
+  </div>
+  <div class="counter-item">
+    <span class="label">Restantes:</span>
+    <span class="value" id="remainingCount">54</span>
+  </div>
+</div>
+
+<!-- Main Card Display -->
+<div class="main-area">
+  <div class="card-container" id="cardContainer">
+    <div class="card-flipper" id="cardFlipper">
+      <!-- Back of card -->
+      <div class="card-face card-back">
+        <div class="card-back-pattern">
+          <div class="card-back-icon">&#127183;</div>
+          <div class="card-back-title">LOTERIA</div>
+          <div class="card-back-text">Toca INICIAR para comenzar a barajar</div>
+        </div>
+      </div>
+      <!-- Front of card -->
+      <div class="card-face card-front" id="cardFront">
+        <img id="cardImage" src="" alt="Carta de loteria">
+        <div class="card-name-overlay">
+          <div class="card-number" id="cardNumber"></div>
+          <div class="card-title" id="cardTitle"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Controls -->
+<div class="controls">
+  <button class="btn btn-icon" id="btnPrev" title="Anterior">&#9664;</button>
+  <button class="btn btn-play" id="btnPlay">
+    <span id="playIcon">&#9654;</span>
+    <span id="playText">INICIAR</span>
+  </button>
+  <button class="btn btn-icon" id="btnNext" title="Siguiente">&#9654;</button>
+</div>
+
+<div class="controls">
+  <button class="btn btn-secondary" id="btnReset">&#128260; NUEVA BARAJA</button>
+</div>
+
+<!-- Speed Control -->
+<div class="speed-control">
+  <span class="speed-label">Velocidad:</span>
+  <input type="range" class="speed-slider" id="speedSlider" min="2" max="12" value="5" step="1">
+  <span class="speed-value" id="speedValue">5s</span>
+</div>
+
+<!-- History -->
+<div class="history-section">
+  <div class="history-header">
+    <span class="history-title">Cartas Cantadas</span>
+    <button class="history-toggle" id="historyToggle">Ocultar</button>
+  </div>
+  <div class="history-grid" id="historyGrid"></div>
+</div>
+
+<!-- Remaining -->
+<div class="remaining-section" id="remainingSection" style="display:none;">
+  <div class="remaining-title">Cartas Restantes</div>
+  <div class="remaining-grid" id="remainingGrid"></div>
+</div>
+
+<!-- Modal Zoom -->
+<div class="modal-overlay" id="modalOverlay">
+  <button class="modal-close" id="modalClose">&#10005;</button>
+  <div class="modal-card">
+    <img id="modalImage" src="" alt="">
+  </div>
+  <div class="modal-info">
+    <div class="modal-name" id="modalName"></div>
+    <div class="modal-verse" id="modalVerse"></div>
+  </div>
+</div>
+
+<!-- Finish Overlay -->
+<div class="finish-overlay" id="finishOverlay">
+  <div class="finish-title">&#127881; SE ACABARON LAS CARTAS &#127881;</div>
+  <div class="finish-subtitle">Las 54 cartas han sido cantadas</div>
+  <button class="btn btn-play" id="btnNewGame" style="margin-top:12px;">&#128260; NUEVA BARAJA</button>
+</div>
+
+<script>
+// ===== CARD DATA =====
+const CARDS = [
+  { id:1,  name:"El Gallo",       verse:"El que le canto a san Pedro no le volvera a cantar" },
+  { id:2,  name:"El Diablito",    verse:"El diablo son las mujeres cuando se quieren casar" },
+  { id:3,  name:"La Dama",        verse:"La chula de Severiana un tacon queria empenar" },
+  { id:4,  name:"El Catrin",      verse:"Don Ferruco en la Alameda su baston queria empenar" },
+  { id:5,  name:"El Paraguas",    verse:"El paraguas quitasol" },
+  { id:6,  name:"La Sirena",      verse:"Medio cuerpo de pescado, medio cuerpo de mujer" },
+  { id:7,  name:"La Escalera",    verse:"La escalera, siete palos, la escalera del pintor" },
+  { id:8,  name:"La Botella",     verse:"La botella del tequila, la botella del mezcal" },
+  { id:9,  name:"El Barril",      verse:"El barril es quintaleno, el barril del mezcal" },
+  { id:10, name:"El Arbol",       verse:"El arbol de la esperanza que de venir no se cansa" },
+  { id:11, name:"El Melon",       verse:"El melon y sus aromas, un pedazo me has de dar" },
+  { id:12, name:"El Valiente",    verse:"Tate quieto, Valentin, no te vayas a pelear" },
+  { id:13, name:"El Gorrito",     verse:"El gorrito ponle al nene, no se te vaya a resfriar" },
+  { id:14, name:"La Muerte",      verse:"La muerte siriquiflaca montada en su burra flaca" },
+  { id:15, name:"La Pera",        verse:"Me esperas donde quedamos para poder platicar" },
+  { id:16, name:"La Bandera",     verse:"Bonito cinco de mayo, el pabellon nacional" },
+  { id:17, name:"El Bandolon",    verse:"El bandolon ya no suena, hay que llevarlo a afinar" },
+  { id:18, name:"El Violoncello", verse:"El violoncello del maistro que no deja de sonar" },
+  { id:19, name:"La Garza",       verse:"Llegaron los picos largos de la feria de San Juan" },
+  { id:20, name:"El Pajaro",      verse:"El pajaro churlumirlo que no deja de cantar" },
+  { id:21, name:"La Mano",        verse:"La mano del escribano, la mano del criminal" },
+  { id:22, name:"La Bota",        verse:"La bota rechina, la bota del general" },
+  { id:23, name:"La Luna",        verse:"La luna tuerta de un ojo que no deja de brillar" },
+  { id:24, name:"El Cotorro",     verse:"Perico, daca la pata y empiézame a platicar" },
+  { id:25, name:"El Borracho",    verse:"Al borracho, mi companero, ya se lo van a cargar" },
+  { id:26, name:"El Negrito",     verse:"Para negros, en La Habana, uno acaba de llegar" },
+  { id:27, name:"El Corazon",     verse:"El corazon de una ingrata yo lo voy a traspasar" },
+  { id:28, name:"La Sandia",      verse:"La sandia y su rebanada, un pedazo me has de dar" },
+  { id:29, name:"El Tambor",      verse:"No te arrugues, cuero viejo, que te quiero pa' tambor" },
+  { id:30, name:"El Camaron",     verse:"Camaron que se duerme se lo lleva la corriente" },
+  { id:31, name:"Las Jaras",      verse:"Las jaras o no las jaras o las dejas de jalar" },
+  { id:32, name:"El Musico",      verse:"El musico, trompa de hule" },
+  { id:33, name:"La Arana",       verse:"La arana teje su tela" },
+  { id:34, name:"El Soldado",     verse:"Centinela, ponte alerta, que te habla tu general" },
+  { id:35, name:"La Estrella",    verse:"La estrella polar del norte que no deja de brillar" },
+  { id:36, name:"El Cazo",        verse:"El caso que te hago es poco, el caso es averiguar" },
+  { id:37, name:"El Mundo",       verse:"El mundo es una bola y nosotros, un bolon" },
+  { id:38, name:"El Apache",      verse:"Para apaches, en Chihuahua, uno acaba de llegar" },
+  { id:39, name:"El Nopal",       verse:"El auxilio de San Luis que le llaman el nopal" },
+  { id:40, name:"El Alacran",     verse:"No levantes esa piedra, que te pica ese animal!" },
+  { id:41, name:"La Rosa",        verse:"Rosa, Rosita, Rosaura, Rosita se ha de llamar" },
+  { id:42, name:"La Calavera",    verse:"Ya te vide an ca' la guera" },
+  { id:43, name:"La Campana",     verse:"La campana, y tu, debajo" },
+  { id:44, name:"El Cantarito",   verse:"Todo cabe en un jarrito sabiendolo acomodar" },
+  { id:45, name:"El Venado",      verse:"Don Venancio, a la carrera, un balazo le han de dar" },
+  { id:46, name:"El Sol",         verse:"Solito me estoy quedando, solito me he de quedar" },
+  { id:47, name:"La Corona",      verse:"Si te mueres, te la pongo, la coronita imperial" },
+  { id:48, name:"La Chalupa",     verse:"Rema y rema, Joaquinita, y no dejes de remar" },
+  { id:49, name:"El Pino",        verse:"Te empino y me voy de paso y empinado has de quedar" },
+  { id:50, name:"El Pescado",     verse:"Me pescaron vacilando en la puerta del zaguan" },
+  { id:51, name:"La Palma",       verse:"Sube a la palma, palmero, y bajame un cocotal" },
+  { id:52, name:"La Maceta",      verse:"En la maceta me dieron por no saber barajar" },
+  { id:53, name:"El Arpa",        verse:"El arpa vieja de mi suegra" },
+  { id:54, name:"La Rana",        verse:"Que saltos pega tu hermana en la puerta del zaguan!" }
+];
+
+const IMG_BASE = "https://raw.githubusercontent.com/fcopaveltorres/LoteriaMexicana/master/cartas/";
+const AUDIO_BASE = "https://raw.githubusercontent.com/fcopaveltorres/LoteriaMexicana/master/audio/pavel/";
+
+// ===== STATE =====
+let shuffledDeck = [];
+let currentIndex = -1;
+let isPlaying = false;
+let autoTimer = null;
+let soundEnabled = true;
+let speed = 5; // seconds
+let historyVisible = true;
+let imageCache = {};
+
+// ===== DOM ELEMENTS =====
+const $id = id => document.getElementById(id);
+const cardFlipper   = $id('cardFlipper');
+const cardFront     = $id('cardFront');
+const cardImage     = $id('cardImage');
+const cardNumber    = $id('cardNumber');
+const cardTitle     = $id('cardTitle');
+const verseText     = $id('verseText');
+const btnPlay       = $id('btnPlay');
+const playIcon      = $id('playIcon');
+const playText      = $id('playText');
+const btnNext       = $id('btnNext');
+const btnPrev       = $id('btnPrev');
+const btnReset      = $id('btnReset');
+const speedSlider   = $id('speedSlider');
+const speedValue    = $id('speedValue');
+const historyGrid   = $id('historyGrid');
+const historyToggle = $id('historyToggle');
+const remainingGrid = $id('remainingGrid');
+const remainingSection = $id('remainingSection');
+const currentCount  = $id('currentCount');
+const remainingCount= $id('remainingCount');
+const soundToggle   = $id('soundToggle');
+const modalOverlay  = $id('modalOverlay');
+const modalImage    = $id('modalImage');
+const modalName     = $id('modalName');
+const modalVerse    = $id('modalVerse');
+const modalClose    = $id('modalClose');
+const finishOverlay = $id('finishOverlay');
+const loadingScreen = $id('loadingScreen');
+const loadingBar    = $id('loadingBar');
+
+// ===== FISHER-YATES SHUFFLE =====
+function shuffleDeck() {
+  const deck = [...Array(54)].map((_, i) => i);
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return deck;
+}
+
+// ===== IMAGE PRELOAD =====
+function preloadImages() {
+  return new Promise(resolve => {
+    let loaded = 0;
+    const total = 54;
+    CARDS.forEach(card => {
+      const img = new Image();
+      img.onload = img.onerror = () => {
+        loaded++;
+        loadingBar.style.width = Math.round((loaded / total) * 100) + '%';
+        imageCache[card.id] = img.src;
+        if (loaded >= total) resolve();
+      };
+      img.src = IMG_BASE + card.id + ".jpg";
+    });
+  });
+}
+
+// ===== CARD DISPLAY =====
+function getImageUrl(cardId) {
+  return IMG_BASE + cardId + ".jpg";
+}
+
+function showCard(deckIndex, direction) {
+  if (deckIndex < 0 || deckIndex >= shuffledDeck.length) return;
+
+  const cardIdx = shuffledDeck[deckIndex];
+  const card = CARDS[cardIdx];
+  currentIndex = deckIndex;
+
+  // Flip to back first
+  cardFlipper.classList.remove('flipped');
+
+  setTimeout(() => {
+    cardImage.src = getImageUrl(card.id);
+    cardNumber.textContent = "Carta #" + card.id;
+    cardTitle.textContent = card.name;
+
+    // Flip to front
+    setTimeout(() => {
+      cardFlipper.classList.add('flipped');
+
+      // Play audio
+      if (soundEnabled) playCardAudio(card);
+    }, 150);
+  }, 300);
+
+  // Update counters
+  currentCount.textContent = deckIndex + 1;
+  remainingCount.textContent = 54 - (deckIndex + 1);
+
+  // Update history
+  updateHistory(deckIndex);
+  updateRemaining(deckIndex);
+}
+
+let currentAudio = null;
+let audioCache = {};
+
+function playCardAudio(card) {
+  // Stop any currently playing audio
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio.currentTime = 0;
+    currentAudio = null;
+  }
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+
+  // If cached, play immediately
+  if (audioCache[card.id]) {
+    const audio = new Audio(audioCache[card.id]);
+    currentAudio = audio;
+    audio.play().catch(() => {});
+    return;
+  }
+
+  // FreeTTS API - es-MX-DaliaNeural (female Mexican neural voice)
+  fetch('https://freetts.org/api/tts', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      text: card.name,
+      voice: 'es-MX-DaliaNeural',
+      rate: '-5%',
+      pitch: '+0Hz'
+    })
+  })
+  .then(r => {
+    if (!r.ok) throw new Error('API error');
+    return r.json();
+  })
+  .then(data => {
+    if (data.file_id) {
+      const audioUrl = 'https://freetts.org/api/audio/' + data.file_id;
+      audioCache[card.id] = audioUrl;
+      const audio = new Audio(audioUrl);
+      currentAudio = audio;
+      audio.play().catch(() => {});
+    } else {
+      throw new Error('No file_id');
+    }
+  })
+  .catch(() => {
+    // Fallback: Web Speech API
+    if ('speechSynthesis' in window) {
+      const u = new SpeechSynthesisUtterance(card.name);
+      u.lang = 'es-MX';
+      u.rate = 0.95;
+      u.pitch = 1.0;
+      const voices = speechSynthesis.getVoices();
+      const v =
+        voices.find(x => /dalia/i.test(x.name)) ||
+        voices.find(x => /sabina/i.test(x.name)) ||
+        voices.find(x => x.lang === 'es-MX') ||
+        voices.find(x => x.lang.startsWith('es'));
+      if (v) u.voice = v;
+      speechSynthesis.speak(u);
+    }
+  });
+}
+
+// ===== HISTORY =====
+function updateHistory(upToIndex) {
+  historyGrid.innerHTML = '';
+  for (let i = upToIndex; i >= 0; i--) {
+    const cardIdx = shuffledDeck[i];
+    const card = CARDS[cardIdx];
+    const div = document.createElement('div');
+    div.className = 'history-card' + (i === upToIndex ? ' latest' : '');
+    div.innerHTML = `
+      <span class="history-order">${i + 1}</span>
+      <img src="${getImageUrl(card.id)}" alt="${card.name}" loading="lazy">
+    `;
+    div.addEventListener('click', () => openModal(card));
+    historyGrid.appendChild(div);
+  }
+}
+
+function updateRemaining(upToIndex) {
+  const played = new Set();
+  for (let i = 0; i <= upToIndex; i++) {
+    played.add(shuffledDeck[i]);
+  }
+
+  remainingGrid.innerHTML = '';
+  const remaining = CARDS.filter((_, i) => !played.has(i));
+
+  if (remaining.length > 0 && remaining.length < 54) {
+    remainingSection.style.display = 'block';
+  } else {
+    remainingSection.style.display = 'none';
+  }
+
+  remaining.forEach(card => {
+    const div = document.createElement('div');
+    div.className = 'remaining-card';
+    div.innerHTML = `<img src="${getImageUrl(card.id)}" alt="${card.name}" loading="lazy">`;
+    remainingGrid.appendChild(div);
+  });
+}
+
+// ===== MODAL =====
+function openModal(card) {
+  modalImage.src = getImageUrl(card.id);
+  modalName.textContent = card.id + ". " + card.name;
+  modalOverlay.classList.add('active');
+}
+
+function closeModal() {
+  modalOverlay.classList.remove('active');
+}
+
+// ===== AUTO PLAY =====
+function startAutoPlay() {
+  if (currentIndex >= 53) {
+    showFinish();
+    return;
+  }
+  isPlaying = true;
+  btnPlay.classList.add('playing');
+  playIcon.innerHTML = '&#10074;&#10074;';
+  playText.textContent = 'PAUSA';
+
+  nextCard();
+  autoTimer = setInterval(() => {
+    if (currentIndex >= 53) {
+      stopAutoPlay();
+      showFinish();
+      return;
+    }
+    nextCard();
+  }, speed * 1000);
+}
+
+function stopAutoPlay() {
+  isPlaying = false;
+  clearInterval(autoTimer);
+  autoTimer = null;
+  btnPlay.classList.remove('playing');
+  playIcon.innerHTML = '&#9654;';
+  playText.textContent = currentIndex < 0 ? 'INICIAR' : 'CONTINUAR';
+}
+
+function nextCard() {
+
+  if (currentIndex < 53) {
+    showCard(currentIndex + 1, 'next');
+  }
+}
+
+function prevCard() {
+
+  if (currentIndex > 0) {
+    showCard(currentIndex - 1, 'prev');
+  }
+}
+
+function resetGame() {
+  stopAutoPlay();
+  finishOverlay.classList.remove('active');
+  shuffledDeck = shuffleDeck();
+  currentIndex = -1;
+  currentCount.textContent = '0';
+  remainingCount.textContent = '54';
+  historyGrid.innerHTML = '';
+  remainingGrid.innerHTML = '';
+  remainingSection.style.display = 'none';
+
+
+  cardFlipper.classList.remove('flipped');
+  cardImage.src = '';
+  cardNumber.textContent = '';
+  cardTitle.textContent = '';
+  playText.textContent = 'INICIAR';
+}
+
+function showFinish() {
+  stopAutoPlay();
+  finishOverlay.classList.add('active');
+}
+
+// ===== EVENT LISTENERS =====
+btnPlay.addEventListener('click', () => {
+  if (isPlaying) {
+    stopAutoPlay();
+  } else {
+    startAutoPlay();
+  }
+});
+
+btnNext.addEventListener('click', () => {
+  if (isPlaying) stopAutoPlay();
+  if (currentIndex >= 53) {
+    showFinish();
+    return;
+  }
+
+  nextCard();
+});
+
+btnPrev.addEventListener('click', () => {
+  if (isPlaying) stopAutoPlay();
+  prevCard();
+});
+
+btnReset.addEventListener('click', resetGame);
+$id('btnNewGame').addEventListener('click', resetGame);
+
+speedSlider.addEventListener('input', () => {
+  speed = parseInt(speedSlider.value);
+  speedValue.textContent = speed + 's';
+  if (isPlaying) {
+    clearInterval(autoTimer);
+    autoTimer = setInterval(() => {
+      if (currentIndex >= 53) {
+        stopAutoPlay();
+        showFinish();
+        return;
+      }
+      nextCard();
+    }, speed * 1000);
+  }
+});
+
+soundToggle.addEventListener('click', () => {
+  soundEnabled = !soundEnabled;
+  soundToggle.innerHTML = soundEnabled ? '&#128266;' : '&#128264;';
+  soundToggle.style.opacity = soundEnabled ? '1' : '0.5';
+});
+
+historyToggle.addEventListener('click', () => {
+  historyVisible = !historyVisible;
+  historyGrid.style.display = historyVisible ? 'grid' : 'none';
+  historyToggle.textContent = historyVisible ? 'Ocultar' : 'Mostrar';
+});
+
+modalClose.addEventListener('click', closeModal);
+modalOverlay.addEventListener('click', (e) => {
+  if (e.target === modalOverlay) closeModal();
+});
+
+// Swipe gestures for mobile
+let touchStartX = 0;
+let touchEndX = 0;
+const cardContainer = $id('cardContainer');
+
+cardContainer.addEventListener('touchstart', e => {
+  touchStartX = e.changedTouches[0].screenX;
+}, { passive: true });
+
+cardContainer.addEventListener('touchend', e => {
+  touchEndX = e.changedTouches[0].screenX;
+  const diff = touchStartX - touchEndX;
+  if (Math.abs(diff) > 50) {
+    if (isPlaying) stopAutoPlay();
+    if (diff > 0) {
+      // Swipe left = next
+      if (currentIndex < 53) { verseText.classList.remove('visible'); nextCard(); }
+    } else {
+      // Swipe right = prev
+      prevCard();
+    }
+  }
+}, { passive: true });
+
+
+// ===== INIT =====
+async function init() {
+  shuffledDeck = shuffleDeck();
+  await preloadImages();
+  setTimeout(() => {
+    loadingScreen.classList.add('hidden');
+  }, 500);
+}
+
+init();
+</script>
+</body>
+</html>
